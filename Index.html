@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة ترتيب الكلمة</title>
+  <!-- حط هذا الكود تحت العنوان مباشرة -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+
+<!-- Manifest مدمج في HTML -->
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D9%84%D8%B9%D8%A8%D8%A9%20%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8%20%D8%A7%D9%84%D9%83%D9%84%D9%85%D8%A9%22%2C%22short_name%22%3A%22%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8%20%D8%A7%D9%84%D9%83%D9%84%D9%85%D8%A9%22%2C%22description%22%3A%22%D9%84%D8%B9%D8%A8%D8%A9%20%D9%85%D8%B3%D9%84%D9%8A%D8%A9%20%D9%84%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8%20%D8%A7%D9%84%D9%83%D9%84%D9%85%D8%A7%D8%AA%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22fullscreen%22%2C%22background_color%22%3A%22%231a237e%22%2C%22theme_color%22%3A%22%231a237e%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%5D%7D">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="app.js"></script>
+<style>
+  body {
+    font-family: "Cairo", sans-serif;
+    background: linear-gradient(135deg, #1a237e, #0d47a1);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    flex-direction: column;
+  }
+
+  .container {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  }
+
+  input {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 18px;
+    width: 200px;
+    text-align: center;
+  }
+
+  button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    margin: 10px;
+    cursor: pointer;
+    background-color: #64b5f6;
+    font-size: 16px;
+  }
+
+  .letters {
+    margin: 20px 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .circle {
+    background: #42a5f5;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .circle:hover {
+    background: #90caf9;
+  }
+
+  .answer {
+    margin-top: 20px;
+    min-height: 40px;
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .slot {
+    width: 40px;
+    height: 40px;
+    border-bottom: 2px solid white;
+    text-align: center;
+    font-size: 22px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🎯 لعبة ترتيب الكلمة</h2>
+  <input id="wordInput" type="text" placeholder="ادخل كلمة">
+  <button id="enterBtn">إدخال</button>
+
+  <div class="letters"></div>
+
+  <div class="answer"></div>
+
+  <button id="checkBtn">تحقق</button>
+</div>
+
+<script>
+  const input = document.getElementById("wordInput");
+  const enterBtn = document.getElementById("enterBtn");
+  const lettersDiv = document.querySelector(".letters");
+  const answerDiv = document.querySelector(".answer");
+  const checkBtn = document.getElementById("checkBtn");
+  let originalWord = "";
+
+  enterBtn.onclick = () => {
+    const word = input.value.trim();
+    if (!word) return alert("أدخل كلمة أولاً!");
+    originalWord = word;
+    lettersDiv.innerHTML = "";
+    answerDiv.innerHTML = "";
+
+    const shuffled = word.split("").sort(() => Math.random() - 0.5);
+
+    shuffled.forEach((letter) => {
+      const circle = document.createElement("div");
+      circle.className = "circle";
+      circle.textContent = letter;
+      circle.onclick = () => selectLetter(circle);
+      lettersDiv.appendChild(circle);
+    });
+
+    for (let i = 0; i < word.length; i++) {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      slot.onclick = () => removeLetter(slot);
+      answerDiv.appendChild(slot);
+    }
+  };
+
+  function selectLetter(circle) {
+    const emptySlot = [...answerDiv.children].find(s => s.textContent === "");
+    if (!emptySlot) return;
+    emptySlot.textContent = circle.textContent;
+    circle.style.visibility = "hidden";
+  }
+
+  function removeLetter(slot) {
+    if (slot.textContent) {
+      const hiddenCircle = [...lettersDiv.children].find(c => c.textContent === slot.textContent && c.style.visibility === "hidden");
+      if (hiddenCircle) hiddenCircle.style.visibility = "visible";
+      slot.textContent = "";
+    }
+  }
+
+  checkBtn.onclick = () => {
+    const formedWord = [...answerDiv.children].map(s => s.textContent).join("");
+    if (formedWord === originalWord) {
+      alert("✅ صحيح! أحسنت 🎉");
+    } else {
+      alert("❌ حاول مرة أخرى!");
+    }
+  };
+</script>
+  <script>
+// كود التثبيت كتطبيق
+let deferredPrompt;
+const installButton = document.createElement('button');
+installButton.textContent = '📱 تثبيت التطبيق';
+installButton.style.cssText = 'padding:10px 20px; border:none; border-radius:10px; margin:10px; background:#FF9800; color:white; font-size:16px;';
+document.querySelector('.container').appendChild(installButton);
+installButton.style.display = 'none';
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installButton.style.display = 'block';
+});
+
+installButton.addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      installButton.style.display = 'none';
+    }
+    deferredPrompt = null;
+  }
+});
+
+// Service Worker للتشغيل بدون إنترنت
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => console.log('Service Worker registered'))
+    .catch(error => console.log('Service Worker error:', error));
+}
+</script>
+  <script>
+// كود التثبيت كتطبيق
+let deferredPrompt;
+
+// أنشئ زر التثبيت
+const installButton = document.createElement('button');
+installButton.textContent = '📱 تثبيت التطبيق';
+installButton.style.cssText = 'padding:10px 20px; border:none; border-radius:10px; margin:10px; background:#FF9800; color:white; font-size:16px; cursor:pointer;';
+document.querySelector('.container').appendChild(installButton);
+installButton.style.display = 'none';
+
+// حدث التثبيت
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installButton.style.display = 'block';
+});
+
+// عند الضغط على زر التثبيت
+installButton.addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      installButton.style.display = 'none';
+      alert('🎉 تم تثبيت التطبيق بنجاح!');
+    }
+    deferredPrompt = null;
+  }
+});
+
+// Service Worker مبسط
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('data:application/javascript;charset=utf-8,self.addEventListener("install",(e=>{}));self.addEventListener("fetch",(e=>{e.respondWith(fetch(e.request))}))')
+    .then(() => console.log('Service Worker registered'))
+    .catch(error => console.log('Service Worker error:'));
+}
+
+// تحسين للشاشات الصغيرة
+if (window.innerWidth < 768) {
+  document.querySelector('.container').style.padding = '20px';
+  document.querySelector('.container').style.margin = '10px';
+}
+</script>
+
+</body>
+  </html>
+  
